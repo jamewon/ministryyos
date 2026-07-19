@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Log contact{% endblock %}
+{% block content %}
+<h1>Log contact with {{ member.name }}</h1>
+<div class="card">
+    <form method="post">
+        <label for="contact_date">Date</label>
+        <input type="date" name="contact_date" id="contact_date" value="{{ today }}">
+
+        <label for="method">Method</label>
+        <select name="method" id="method">
+            <option value="call">Call</option>
+            <option value="visit">Visit</option>
+            <option value="text">Text</option>
+            <option value="other">Other</option>
+        </select>
+
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes" style="min-height:60px;"></textarea>
+
+        <button type="submit">Save</button>
+    </form>
+</div>
+{% endblock %}

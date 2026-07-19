@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Search members{% endblock %}
+{% block content %}
+<h1>Search members</h1>
+<div class="card">
+    <form method="get">
+        <label for="q">Name</label>
+        <input type="text" name="q" id="q" value="{{ query }}" placeholder="Start typing a name" autofocus>
+        <button type="submit">Search</button>
+    </form>
+</div>
+
+{% if query %}
+<div class="card">
+    {% if results %}
+        {% for r in results %}
+        <div class="member-row">
+            <a href="{{ url_for('member_profile', member_id=r.id) }}">{{ r.name }}</a>
+            <span>{{ r.group_name or '?' }} Cell {{ r.cell_number or '?' }}</span>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No one found matching "{{ query }}".</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Cell Reports{% endblock %}
+{% block content %}
+<h1>Synced Cell Reports</h1>
+<div class="card">
+    {% for r in reports %}
+    <div class="member-row">
+        <span>{{ r.senior_cell_name }} &mdash; {{ r.service_date }}</span>
+        <span>{{ r.attendance_count }} attended, {{ r.first_timers_count }} first timers</span>
+    </div>
+    {% else %}
+    <p>No reports synced yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

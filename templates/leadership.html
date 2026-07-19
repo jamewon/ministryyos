@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Leadership{% endblock %}
+{% block content %}
+<h1>Leadership Intelligence</h1>
+
+{% if not ready %}
+<div class="card"><p>No attendance recorded yet &mdash; mark a Sunday first.</p></div>
+{% else %}
+<div class="subtitle">Week of {{ most_recent }}</div>
+
+<div class="card">
+    <h3>Senior Cell scorecards</h3>
+    {% for name, sc in senior_scorecards %}
+    <div class="member-row">
+        <span>{{ name }}</span>
+        <span>{{ '%.1f'|format(sc.score) if sc else 'no data' }}/100 {{ '[' + sc.tier + ']' if sc else '' }}</span>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Cell scorecards (worst first)</h3>
+    {% for group_name, cell_number, sc in cell_scorecards %}
+    <div class="member-row">
+        <span>{{ group_name }} Cell {{ cell_number }}</span>
+        <span>{{ '%.1f'|format(sc.score) if sc else 'no data' }}/100 {{ '[' + sc.tier + ']' if sc else '' }}</span>
+    </div>
+    {% if sc and sc.flags %}
+        {% for flag in sc.flags %}
+        <div class="member-row" style="padding-left:16px; font-size:0.85em; color:#b3261e;">&bull; {{ flag }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Numerical strength</h3>
+    {% for group_name, cell_number, current, target, pct in numerical %}
+    <div class="member-row">
+        <span>{{ group_name }}{{ ' Cell ' + cell_number|string if cell_number else '' }}</span>
+        <span>{{ current }}/{{ target }} ({{ (pct*100)|round|int }}%)</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

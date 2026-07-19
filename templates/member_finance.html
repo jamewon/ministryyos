@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }} - Giving{% endblock %}
+{% block content %}
+<h1>{{ member.name }} &mdash; Giving</h1>
+<div class="subtitle">{{ member.group_name or '?' }} Cell {{ member.cell_number or '?' }}</div>
+
+<div class="card">
+    <p><b>Tithe total:</b> &#8358;{{ '{:,.2f}'.format(tithe_total) }}</p>
+</div>
+
+<div class="card">
+    <h3>Partnership by project</h3>
+    {% for ptype, total, cnt in partnership_breakdown %}
+    <div class="member-row"><span>{{ ptype }}</span><span>&#8358;{{ '{:,.2f}'.format(total) }} ({{ cnt }})</span></div>
+    {% else %}
+    <p>No partnership entries yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

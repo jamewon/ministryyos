@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Finance{% endblock %}
+{% block content %}
+<h1>Finance Dashboard</h1>
+
+<div class="card">
+    <h3>This month</h3>
+    {% for category, total, count in month_totals %}
+    <div class="member-row"><span>{{ category }}</span><span>&#8358;{{ '{:,.2f}'.format(total) }} ({{ count }})</span></div>
+    {% else %}<p>No entries this month.</p>{% endfor %}
+</div>
+
+<div class="card">
+    <h3>All time</h3>
+    {% for category, total, count in all_totals %}
+    <div class="member-row"><span>{{ category }}</span><span>&#8358;{{ '{:,.2f}'.format(total) }} ({{ count }})</span></div>
+    {% else %}<p>No entries yet.</p>{% endfor %}
+</div>
+
+<div class="card">
+    <h3>Top partnering Senior Cells</h3>
+    {% for group_name, total in top_senior_cells %}
+    <div class="member-row"><span>{{ group_name }}</span><span>&#8358;{{ '{:,.2f}'.format(total) }}</span></div>
+    {% else %}<p>No partnership entries yet.</p>{% endfor %}
+</div>
+
+<div class="card">
+    <h3>Top partnering cells</h3>
+    {% for group_name, cell_number, total in top_cells %}
+    <div class="member-row"><span>{{ group_name }} Cell {{ cell_number }}</span><span>&#8358;{{ '{:,.2f}'.format(total) }}</span></div>
+    {% else %}<p>No partnership entries yet.</p>{% endfor %}
+</div>
+
+<div class="card">
+    <h3>Top partners</h3>
+    {% for id, name, group_name, cell_number, total in top_partners %}
+    <div class="member-row">
+        <a href="{{ url_for('member_finance', member_id=id) }}">{{ name }}</a>
+        <span>&#8358;{{ '{:,.2f}'.format(total) }}</span>
+    </div>
+    {% else %}<p>No partnership entries yet.</p>{% endfor %}
+</div>
+
+<div class="card">
+    <h3>Project budgets</h3>
+    {% for name, raised, budget_target, status in project_progress %}
+    <div class="member-row">
+        <span>{{ name }} [{{ status }}]</span>
+        <span>&#8358;{{ '{:,.2f}'.format(raised) }}{{ ' / \u20a6' + '{:,.2f}'.format(budget_target) if budget_target else '' }}</span>
+    </div>
+    {% else %}<p>No projects yet.</p>{% endfor %}
+</div>
+{% endblock %}

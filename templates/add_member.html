@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Add a member{% endblock %}
+{% block content %}
+<h1>Add a member</h1>
+<div class="card">
+    <form method="post" id="add-form">
+        <label>Is this person:</label>
+        <select name="category" id="category" onchange="toggleInviter()">
+            <option value="first_timer">A brand new first timer</option>
+            <option value="returning_member">An old member who stopped coming, now back</option>
+            <option value="existing_omitted">An existing member never added to this system</option>
+        </select>
+
+        <label for="name">Full name</label>
+        <input type="text" name="name" id="name" required autofocus>
+
+        <label for="phone">Phone</label>
+        <input type="text" name="phone" id="phone">
+
+        <label for="group_name">Group</label>
+        <input type="text" name="group_name" id="group_name" list="group-list" placeholder="e.g. Lighthouse">
+        <datalist id="group-list">
+            {% for g in groups %}<option value="{{ g }}">{% endfor %}
+        </datalist>
+
+        <label for="cell_number">Cell number</label>
+        <input type="number" name="cell_number" id="cell_number" min="1">
+
+        <label for="address">Address</label>
+        <input type="text" name="address" id="address">
+
+        <label for="birthday">Birthday</label>
+        <input type="text" name="birthday" id="birthday" placeholder="e.g. March 5th">
+
+        <div id="inviter-section">
+            <label for="inviter_search">Who invited them?</label>
+            <input type="text" id="inviter_search" placeholder="Start typing a name" autocomplete="off" oninput="searchInviter(this.value)">
+            <input type="hidden" name="invited_by_id" id="invited_by_id">
+            <div id="inviter-results" style="font-size:0.9em;"></div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+            <input type="checkbox" name="mark_present" style="width:auto;" checked>
+            Mark them present at today's service
+        </label>
+
+        <label for="service_type">Service type (if marking present)</label>
+        <select name="service_type" id="service_type">
+            <option value="sunday">Sunday</option>
+            <option value="wednesday">Wednesday</option>
+        </select>
+
+        <button type="submit">Save</button>
+    </form>
+</div>
+
+<script>
+function toggleInviter() {
+    const category = document.getElementById('category').value;
+    document.getElementById('inviter-section').style.display = category === 'first_timer' ? 'block' : 'none';
+}
+toggleInviter();
+
+let searchTimeout;
+function searchInviter(q) {
+    clearTimeout(searchTimeout);
+    const resultsDiv = document.getElementById('inviter-results');
+    if (q.length < 2) { resultsDiv.innerHTML = ''; return; }
+    searchTimeout = setTimeout(() => {
+        fetch('/api/member_search?q=' + encodeURIComponent(q))
+            .then(r => r.json())
+            .then(data => {
+                resultsDiv.innerHTML = data.results.map(m =>
+                    `<div style="padding:6px; cursor:pointer; border-bottom:1px solid #eee;" onclick="selectInviter(${m.id}, '${m.name.replace(/'/g, "\\'")}')">${m.name} &mdash; ${m.group_name || '?'} Cell ${m.cell_number || '?'}</div>`
+                ).join('');
+            });
+    }, 250);
+}
+function selectInviter(id, name) {
+    document.getElementById('invited_by_id').value = id;
+    document.getElementById('inviter_search').value = name;
+    document.getElementById('inviter-results').innerHTML = '';
+}
+</script>
+{% endblock %}

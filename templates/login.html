@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Ministry OS</h1>
+    <form method="post">
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" required autofocus>
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required>
+        <button type="submit">Log in</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Attendance trends{% endblock %}
+{% block content %}
+<h1>Attendance trends</h1>
+
+{% if dates_desc|length < 2 %}
+<div class="card">
+    <p>Need at least 2 Sundays logged to spot trends. Currently have {{ dates_desc|length }}.</p>
+</div>
+{% else %}
+<div class="subtitle">Looking at: {{ dates_desc|join(', ') }}</div>
+
+<div class="card">
+    <h3>Cell attendance trend</h3>
+    {% if declining %}
+        {% for (group_name, cell_number), oldest, mid, newest in declining %}
+        <div class="member-row"><span>&#9888; {{ group_name }} Cell {{ cell_number }}</span><span>{{ oldest }} &rarr; {{ mid }} &rarr; {{ newest }}</span></div>
+        {% endfor %}
+    {% elif down_this_week %}
+        {% for (group_name, cell_number), prev, newest in down_this_week %}
+        <div class="member-row"><span>&darr; {{ group_name }} Cell {{ cell_number }}</span><span>{{ prev }} &rarr; {{ newest }}</span></div>
+        {% endfor %}
+    {% else %}
+        <p>No cells showing a decline right now.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h3>Members absent 2+ Sundays in a row</h3>
+    {% if streaks %}
+        {% for name, group_name, cell_number, streak in streaks %}
+        <div class="member-row"><span>{{ name }}</span><span>{{ group_name or '?' }} Cell {{ cell_number or '?' }} &mdash; {{ streak }} weeks</span></div>
+        {% endfor %}
+    {% else %}
+        <p>Nobody currently on a 2+ week absence streak.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

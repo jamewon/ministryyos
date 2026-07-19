@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Media{% endblock %}
+{% block content %}
+<h1>Media Management</h1>
+
+<div class="card">
+    <h3>Video buffer</h3>
+    <p style="font-size:1.4em; margin:0;">
+        {{ video_buffer }}/{{ video_target }} ready
+        {% if buffer_ok %}
+            <span style="color:#1e6b3e;">&#10003; on target</span>
+        {% else %}
+            <span style="color:#b3261e;">&#9888; below target</span>
+        {% endif %}
+    </p>
+    <p style="color:#666; font-size:0.9em;">Videos fully edited and ready to publish, not yet counting anything already live.</p>
+</div>
+
+<div class="card">
+    <h3>Overdue message quotes ({{ overdue_quotes|length }})</h3>
+    <p style="color:#666; font-size:0.9em;">Quotes should publish within 24 hours of their service.</p>
+    {% for q, hours_since in overdue_quotes %}
+    <div class="member-row">
+        <span>{{ q.title }} ({{ q.service_date }})</span>
+        <span style="color:#b3261e;">{{ hours_since }}h since service</span>
+    </div>
+    <form method="post" action="{{ url_for('update_media_stage', item_id=q.id) }}" style="margin-bottom:10px;">
+        <input type="hidden" name="stage" value="published">
+        <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Mark published now</button>
+    </form>
+    {% else %}
+    <p>None overdue.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Pipeline (not yet published)</h3>
+    {% for row in pipeline %}
+    <div class="member-row"><span>{{ row.content_type }} &mdash; {{ row.stage }}</span><span>{{ row.c }}</span></div>
+    {% else %}
+    <p>Nothing in the pipeline.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Recently published</h3>
+    {% for r in recent_published %}
+    <div class="member-row"><span>{{ r.title }} ({{ r.content_type }})</span><span>{{ r.published_date }}</span></div>
+    {% else %}
+    <p>Nothing published yet.</p>
+    {% endfor %}
+</div>
+
+<a href="{{ url_for('add_media_item') }}" class="btn">Add media item</a>
+<a href="{{ url_for('media_pipeline') }}" class="btn btn-secondary">Manage pipeline</a>
+{% endblock %}

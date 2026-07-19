@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Evaluate {{ member.name }}{% endblock %}
+{% block content %}
+<h1>Evaluate {{ member.name }}</h1>
+<div class="subtitle">Score 1-5 (1 = significant concern, 5 = exceptional)</div>
+
+<div class="card">
+    <form method="post">
+        {% for key, label in criteria %}
+        <label for="{{ key }}">{{ label }}</label>
+        <select name="{{ key }}" id="{{ key }}" required>
+            <option value="">Choose 1-5</option>
+            {% for n in range(1,6) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+        </select>
+        {% endfor %}
+
+        <label for="evaluator">Your name (evaluator)</label>
+        <input type="text" name="evaluator" id="evaluator">
+
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes"></textarea>
+
+        <button type="submit">Save evaluation</button>
+    </form>
+</div>
+{% endblock %}

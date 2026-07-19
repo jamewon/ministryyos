@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ member.name }}{% endblock %}
+{% block content %}
+<h1>{{ member.name }}</h1>
+<div class="subtitle">{{ member.group_name or '?' }} Cell {{ member.cell_number or '?' }}</div>
+
+<div class="card">
+    <p><b>Phone:</b> {{ member.phone or '(none on file)' }}</p>
+    <p><b>Address:</b> {{ member.address or '(none on file)' }}</p>
+    <p><b>Birthday:</b> {{ member.birthday or '(none on file)' }}</p>
+    <p><b>In church:</b> {{ tenure }} (since {{ member.date_added or 'unknown' }})</p>
+    <p><b>Category:</b> {{ member.member_category or 'unspecified' }}</p>
+    <p><b>Last contacted:</b> {{ member.last_contacted_date or 'never' }}</p>
+    {% if inviter %}<p><b>Invited by:</b> {{ inviter.name }}</p>{% endif %}
+    {% if member.first_timer %}
+        <p><b>First timer:</b> yes ({{ 'migrated ' + member.migrated_date if member.migrated_date else 'not yet migrated' }})</p>
+    {% endif %}
+</div>
+
+{% if attendance_summary %}
+<div class="card">
+    <h3>Attendance</h3>
+    {% for a in attendance_summary %}
+    <div class="member-row"><span>{{ a.service_type }}</span><span>{{ a.present or 0 }}/{{ a.total }}</span></div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if fs %}
+<div class="card">
+    <h3>Foundation School</h3>
+    {% if fs.status == 'completed' %}
+        <p>Completed {{ fs.graduation_date }} (taught by {{ fs.teacher or 'unknown' }})</p>
+    {% else %}
+        <p>Week {{ fs.current_week }}/6 &mdash; {{ fs.teacher or 'no teacher assigned' }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<a href="{{ url_for('log_contact', member_id=member.id) }}" class="btn">Log a contact (call/visit)</a>
+<a href="{{ url_for('evaluate_member', member_id=member.id) }}" class="btn btn-secondary">Evaluate</a>
+<a href="{{ url_for('member_finance', member_id=member.id) }}" class="btn btn-secondary">Giving</a>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sync{% endblock %}
+{% block content %}
+<h1>Sync from Cell Reporting app</h1>
+
+{% if not configured %}
+<div class="card">
+    <p>Set <code>CELL_REPORTING_URL</code> and <code>CELL_REPORTING_ADMIN_PASSWORD</code>
+    as environment variables first (matching your Cell Reporting app's deployment).</p>
+</div>
+{% else %}
+<div class="card">
+    <p>Connected to: {{ cell_reporting_url }}</p>
+    <form method="post" action="{{ url_for('sync_cell_reports_route') }}">
+        <button type="submit">Pull new reports now</button>
+    </form>
+</div>
+{% endif %}
+
+<a href="{{ url_for('view_cell_reports') }}" class="btn btn-secondary">View synced reports</a>
+{% endblock %}

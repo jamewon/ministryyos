@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mark attendance{% endblock %}
+{% block content %}
+<h1>Mark attendance</h1>
+
+<div class="card">
+    <form method="get">
+        <label for="service_type">Service type</label>
+        <select name="service_type" id="service_type" onchange="this.form.submit()">
+            <option value="sunday" {% if service_type == 'sunday' %}selected{% endif %}>Sunday</option>
+            <option value="wednesday" {% if service_type == 'wednesday' %}selected{% endif %}>Wednesday</option>
+        </select>
+        <label for="service_date">Service date</label>
+        <input type="date" name="service_date" id="service_date" value="{{ service_date }}" onchange="this.form.submit()">
+    </form>
+</div>
+
+<form method="post">
+    <input type="hidden" name="service_type" value="{{ service_type }}">
+    <input type="hidden" name="service_date" value="{{ service_date }}">
+
+    {% for (group_name, cell_number), members in groups.items() %}
+    <div class="card cell-group">
+        <h3>{{ group_name }} Cell {{ cell_number }}</h3>
+        {% for m in members %}
+        <div class="member-row">
+            <label>
+                <input type="checkbox" name="present" value="{{ m.id }}" {% if m.checked %}checked{% endif %}>
+                {{ m.name }}
+            </label>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+
+    <button type="submit">Save attendance ({{ total_members }} members)</button>
+</form>
+{% endblock %}

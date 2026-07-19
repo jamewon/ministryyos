@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>Users</h1>
+
+<div class="card">
+    {% for u in users %}
+    <div class="member-row">
+        <span>{{ u.username }} ({{ u.role }})</span>
+        <span>added {{ u.created_at }}</span>
+        <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Remove this user?');" style="margin:0;">
+            <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em; background:#b3261e;">Remove</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Add a user</h3>
+    <form method="post" action="{{ url_for('add_user') }}">
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" required>
+        <label for="password">Password</label>
+        <input type="password" name="password" id="password" required>
+        <label for="role">Role</label>
+        <select name="role" id="role">
+            <option value="leader">Leader (full access, no user management)</option>
+            <option value="admin">Admin (full access + can manage users)</option>
+        </select>
+        <button type="submit">Add user</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Log giving{% endblock %}
+{% block content %}
+<h1>Log giving</h1>
+<div class="card">
+    <form method="post" id="giving-form">
+        <label for="category">Category</label>
+        <select name="category" id="category" onchange="toggleSections()">
+            {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+
+        <label for="amount">Amount (&#8358;)</label>
+        <input type="number" name="amount" id="amount" step="0.01" min="0" required>
+
+        <label for="entry_date">Date</label>
+        <input type="date" name="entry_date" id="entry_date" value="{{ today }}">
+
+        <div id="member-section">
+            <label for="member_search">Person (optional &mdash; leave blank for anonymous offering)</label>
+            <input type="text" id="member_search" placeholder="Start typing a name" autocomplete="off" oninput="searchMember(this.value)">
+            <input type="hidden" name="member_id" id="member_id">
+            <div id="member-results" style="font-size:0.9em;"></div>
+        </div>
+
+        <div id="partnership-section" style="display:none;">
+            <label for="partnership_type">Partnership type</label>
+            <select name="partnership_type" id="partnership_type">
+                {% for t in partnership_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+            </select>
+        </div>
+
+        <div id="project-section" style="display:none;">
+            <label for="project_name">Project name</label>
+            <input type="text" name="project_name" id="project_name" list="project-list">
+            <datalist id="project-list">
+                {% for p in active_projects %}<option value="{{ p.name }}">{% endfor %}
+            </datalist>
+            <label for="budget_target">Budget target (if new project, optional)</label>
+            <input type="number" name="budget_target" id="budget_target" step="0.01" min="0">
+        </div>
+
+        <label for="notes">Notes</label>
+        <textarea name="notes" id="notes"></textarea>
+
+        <button type="submit">Save</button>
+    </form>
+</div>
+
+<script>
+function toggleSections() {
+    const category = document.getElementById('category').value;
+    document.getElementById('partnership-section').style.display = category === 'partnership' ? 'block' : 'none';
+    document.getElementById('project-section').style.display = category === 'special_project' ? 'block' : 'none';
+    document.getElementById('member-section').style.display = (category === 'offering') ? 'none' : 'block';
+}
+toggleSections();
+
+let searchTimeout;
+function searchMember(q) {
+    clearTimeout(searchTimeout);
+    const resultsDiv = document.getElementById('member-results');
+    if (q.length < 2) { resultsDiv.innerHTML = ''; return; }
+    searchTimeout = setTimeout(() => {
+        fetch('/api/member_search_finance?q=' + encodeURIComponent(q))
+            .then(r => r.json())
+            .then(data => {
+                resultsDiv.innerHTML = data.results.map(m =>
+                    `<div style="padding:6px; cursor:pointer; border-bottom:1px solid #eee;" onclick="selectMember(${m.id}, '${m.name.replace(/'/g, "\\'")}')">${m.name} &mdash; ${m.group_name || '?'} Cell ${m.cell_number || '?'}</div>`
+                ).join('');
+            });
+    }, 250);
+}
+function selectMember(id, name) {
+    document.getElementById('member_id').value = id;
+    document.getElementById('member_search').value = name;
+    document.getElementById('member-results').innerHTML = '';
+}
+</script>
+{% endblock %}

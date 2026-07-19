@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }} nominations{% endblock %}
+{% block content %}
+<h1>{{ department.name }}</h1>
+
+<div class="card">
+    <h3>Currently serving ({{ active_members|length }})</h3>
+    {% for m in active_members %}
+    <div class="member-row"><span>{{ m.name }}</span><span>{{ m.role }}</span></div>
+    {% else %}
+    <p>No one assigned yet.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Top candidates (by evaluation score, excluding those already serving)</h3>
+    {% for member_id, name, group_name, cell_number, avg_score, eval_count, last_eval in candidates %}
+    <div class="member-row">
+        <span>{{ name }} &mdash; avg {{ '%.1f'|format(avg_score) }}/5 ({{ eval_count }} eval{{ 's' if eval_count != 1 else '' }})</span>
+    </div>
+    <form method="post" action="{{ url_for('assign_department', department_id=department.id) }}" style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="hidden" name="member_id" value="{{ member_id }}">
+        <input type="text" name="role" placeholder="Role (e.g. member)" style="width:160px; padding:6px;">
+        <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Assign</button>
+    </form>
+    {% else %}
+    <p>No evaluated members available yet &mdash; evaluate members first.</p>
+    {% endfor %}
+</div>
+{% endblock %}

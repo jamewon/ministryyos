@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="subtitle">{{ today }}</div>
+
+<div class="card">
+    <div class="stat"><b>{{ total_members }}</b>members</div>
+    <div class="stat"><b>{{ followups_count }}</b>overdue follow-ups</div>
+    <div class="stat"><b>{{ first_timers_pending }}</b>first timers not yet migrated</div>
+</div>
+
+<div class="card">
+    <h3>Birthdays this week</h3>
+    {% if birthdays %}
+        {% for b in birthdays %}
+        <div class="member-row"><span>{{ b.name }} ({{ b.birthday }})</span></div>
+        {% endfor %}
+    {% else %}
+        <p>No birthdays in the next 7 days.</p>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('add_member') }}" class="btn">Add a member</a>
+<a href="{{ url_for('mark_attendance') }}" class="btn btn-secondary">Mark attendance</a>
+{% endblock %}

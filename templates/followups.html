@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Follow-ups{% endblock %}
+{% block content %}
+<h1>Overdue follow-ups</h1>
+<div class="subtitle">{{ overdue|length }} member(s) not contacted in 30+ days</div>
+
+<div class="card">
+    {% if overdue %}
+        {% for m, label in overdue %}
+        <div class="member-row">
+            <a href="{{ url_for('member_profile', member_id=m.id) }}">{{ m.name }}</a>
+            <span>{{ label }}</span>
+            <a href="{{ url_for('log_contact', member_id=m.id) }}" class="btn" style="margin:0; padding:6px 12px; font-size:0.85em;">Log contact</a>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No one is currently overdue for contact.</p>
+    {% endif %}
+</div>
+{% endblock %}

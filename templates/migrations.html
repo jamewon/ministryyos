@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Migrations{% endblock %}
+{% block content %}
+<h1>First-Timer Migrations</h1>
+<div class="subtitle">Eligible after {{ threshold }} Wednesday services attended</div>
+
+<div class="card">
+    <h3>Eligible for migration ({{ eligible|length }})</h3>
+    {% for m, wed_count, inviter in eligible %}
+    <div class="member-row">
+        <span>{{ m.name }} &mdash; {{ wed_count }} Wednesdays &mdash; invited by {{ inviter.name }} ({{ inviter.group_name or '?' }} Cell {{ inviter.cell_number or '?' }})</span>
+    </div>
+    <form method="post" action="{{ url_for('migrate_member') }}" style="display:flex; gap:6px; align-items:center; margin-bottom:10px;">
+        <input type="hidden" name="member_id" value="{{ m.id }}">
+        <input type="text" name="group_name" value="{{ inviter.group_name or '' }}" placeholder="Group" style="width:120px; padding:6px;">
+        <input type="number" name="cell_number" value="{{ inviter.cell_number or '' }}" placeholder="Cell" style="width:70px; padding:6px;">
+        <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Migrate</button>
+    </form>
+    {% else %}
+    <p>No one currently eligible.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Not yet eligible ({{ not_yet|length }})</h3>
+    {% for m, wed_count in not_yet %}
+    <div class="member-row"><span>{{ m.name }}</span><span>{{ wed_count }}/{{ threshold }} Wednesdays</span></div>
+    {% else %}
+    <p>None.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>No inviter on file ({{ no_inviter|length }})</h3>
+    {% for m, wed_count in no_inviter %}
+    <div class="member-row">
+        <a href="{{ url_for('member_profile', member_id=m.id) }}">{{ m.name }}</a>
+        <span>{{ wed_count }}/{{ threshold }} Wednesdays</span>
+    </div>
+    {% else %}
+    <p>None.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,74 @@
+{
+  "name": "Ministry OS - Daily Briefing",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every day at 6am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "command": "cd /full/path/to/ministry-os && python3 briefing.py"
+      },
+      "id": "execute-command-1",
+      "name": "Run briefing.py",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{$json[\"stdout\"]}}",
+        "additionalFields": {}
+      },
+      "id": "telegram-1",
+      "name": "Send to Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [740, 300],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_AFTER_YOU_ADD_CREDENTIALS",
+          "name": "Ministry Bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every day at 6am": {
+      "main": [
+        [
+          {
+            "node": "Run briefing.py",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run briefing.py": {
+      "main": [
+        [
+          {
+            "node": "Send to Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

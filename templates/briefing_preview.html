@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Briefing{% endblock %}
+{% block content %}
+<h1>Morning Briefing</h1>
+
+{% if ai_error %}
+<div class="card">
+    <p><b>Could not generate the AI-written version:</b> {{ ai_error }}</p>
+    <p>The raw data below is still accurate &mdash; this just means <code>ANTHROPIC_API_KEY</code> isn't set (or the request failed), so there's nothing to write it up yet.</p>
+</div>
+{% endif %}
+
+{% if ai_text %}
+<div class="card">
+    <h3>AI-written version</h3>
+    <p style="white-space: pre-wrap;">{{ ai_text }}</p>
+</div>
+
+<form method="post" action="{{ url_for('briefing_send') }}">
+    <button type="submit" {% if not telegram_configured %}disabled{% endif %}>
+        {% if telegram_configured %}Send to Telegram now{% else %}Send to Telegram (not configured){% endif %}
+    </button>
+</form>
+{% endif %}
+
+<div class="card">
+    <h3>Raw data (what feeds the AI)</h3>
+    <pre style="white-space: pre-wrap; font-size: 0.85em;">{{ raw_summary }}</pre>
+</div>
+{% endblock %}

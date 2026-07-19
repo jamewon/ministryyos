@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Calendar{% endblock %}
+{% block content %}
+<h1>Strategic Calendar</h1>
+
+{% if already_imported < total_loveworld_events %}
+<div class="card">
+    <h3>LoveWorld Ministry Programs Calendar</h3>
+    <p>{{ already_imported }}/{{ total_loveworld_events }} events imported so far.</p>
+    <form method="post" action="{{ url_for('import_loveworld_calendar') }}">
+        <button type="submit">Import the full Jul'26-Feb'27 calendar</button>
+    </form>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3>Starting within the next 7 days ({{ this_week|length }})</h3>
+    {% for e in this_week %}
+    <div class="member-row">
+        <span>
+            {% if e.priority == 'high' %}<b style="color:#b3261e;">[HIGH]</b>
+            {% elif e.priority == 'low' %}<span style="color:#888;">[low]</span>
+            {% else %}<span style="color:#a67c00;">[MEDIUM]</span>{% endif %}
+            {{ e.name }}
+        </span>
+        <span>{{ e.event_date }} &mdash; {{ e.days_until }} day(s) away</span>
+    </div>
+    <div style="padding:10px 0 10px 16px; font-size:0.88em; border-bottom:1px solid #eee; margin-bottom:8px;">
+        <p><b>Mobilization & coordination:</b> {{ e.mobilization_notes }}</p>
+        <p><b>Personal prep:</b> {{ e.personal_prep_notes }}</p>
+        {% if e.notes and 'Imported from' not in e.notes %}<p><b>Notes:</b> {{ e.notes }}</p>{% endif %}
+        <form method="post" action="{{ url_for('update_calendar_status', event_id=e.id) }}" style="margin:6px 0 0 0;">
+            <input type="hidden" name="status" value="done">
+            <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Mark done</button>
+        </form>
+    </div>
+    {% else %}
+    <p>Nothing starting in the next 7 days.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Past, not yet marked done ({{ needs_followup|length }})</h3>
+    <p style="font-size:0.85em; color:#666;">These dates have passed but the event is still marked "upcoming" &mdash; mark it done, or check if it needs rescheduling.</p>
+    {% for e in needs_followup %}
+    <div class="member-row">
+        <span>{{ e.name }}</span>
+        <span>{{ e.event_date }}</span>
+    </div>
+    <form method="post" action="{{ url_for('update_calendar_status', event_id=e.id) }}" style="margin-bottom:10px;">
+        <input type="hidden" name="status" value="done">
+        <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Mark done</button>
+    </form>
+    {% else %}
+    <p>Nothing overdue for follow-up.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Further out ({{ later|length }})</h3>
+    {% for e in later %}
+    <div class="member-row">
+        <span>
+            {% if e.priority == 'high' %}<b style="color:#b3261e;">[HIGH]</b>
+            {% elif e.priority == 'low' %}<span style="color:#888;">[low]</span>
+            {% else %}<span style="color:#a67c00;">[MEDIUM]</span>{% endif %}
+            {{ '\u26a0 ' if e.needs_prep_now else '' }}{{ e.name }}
+        </span>
+        <span>{{ e.event_date }} &mdash; {{ e.days_until }} days away</span>
+    </div>
+    {% if e.needs_prep_now %}
+    <div class="member-row" style="padding-left:16px; font-size:0.85em; color:#b3261e;">
+        &bull; Prep should have started by {{ e.prep_start }} ({{ e.prep_weeks }} week lead time)
+    </div>
+    {% endif %}
+    {% else %}
+    <p>No further events scheduled yet.</p>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Add an event</h3>
+    <p style="font-size:0.85em; color:#666;">Priority and guidance are suggested automatically based on the event name &mdash; you can override any of it below.</p>
+    <form method="post" action="{{ url_for('add_calendar_event') }}">
+        <label for="name">Name</label>
+        <input type="text" name="name" id="name" required>
+
+        <label for="event_type">Type</label>
+        <select name="event_type" id="event_type">
+            {% for t in event_types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        </select>
+
+        <label for="event_date">Date</label>
+        <input type="date" name="event_date" id="event_date" value="{{ today }}" required>
+
+        <label for="priority">Priority (leave default to auto-classify)</label>
+        <select name="priority" id="priority">
+            <option value="">Auto-classify</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+        </select>
+
+        <label for="prep_weeks">Prep lead time (weeks, leave blank to auto-suggest)</label>
+        <input type="number" name="prep_weeks" id="prep_weeks" min="0">
+
+        <label for="mobilization_notes">Mobilization notes (leave blank to auto-suggest)</label>
+        <textarea name="mobilization_notes" id="mobilization_notes"></textarea>
+
+        <label for="personal_prep_notes">Personal prep notes (leave blank to auto-suggest)</label>
+        <textarea name="personal_prep_notes" id="personal_prep_notes"></textarea>
+
+        <label for="notes">Other notes</label>
+        <textarea name="notes" id="notes"></textarea>
+
+        <button type="submit">Add event</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Past / completed</h3>
+    {% for e in past %}
+    <div class="member-row"><span>{{ e.name }}</span><span>{{ e.event_date }} [{{ e.status }}]</span></div>
+    {% else %}
+    <p>None yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

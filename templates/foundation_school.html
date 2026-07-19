@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Foundation School{% endblock %}
+{% block content %}
+<h1>Foundation School</h1>
+
+<div class="card">
+    <h3>In progress ({{ in_progress|length }})</h3>
+    {% for s in in_progress %}
+    <div class="member-row">
+        <a href="{{ url_for('member_profile', member_id=s.member_id) }}">{{ s.name }}</a>
+        <span>week {{ s.current_week }}/{{ total_weeks }}</span>
+        <form method="post" action="{{ url_for('assign_teacher') }}" style="display:flex; gap:6px; margin:0;">
+            <input type="hidden" name="fs_id" value="{{ s.fs_id }}">
+            <input type="text" name="teacher" value="{{ s.teacher or '' }}" placeholder="Teacher" style="width:140px; padding:6px;">
+            <button type="submit" style="margin:0; padding:6px 12px; font-size:0.85em;">Set</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card">
+    <h3>Log this week's class</h3>
+    <form method="post" action="{{ url_for('mark_foundation_class') }}">
+        <label for="class_date">Class date</label>
+        <input type="date" name="class_date" id="class_date" value="{{ today }}">
+
+        <p style="margin-top:14px; font-size:0.85em; color:#666;">Check everyone who attended &mdash; they move forward one week. Unchecked students stay at their current week.</p>
+        {% for s in in_progress %}
+        <div class="member-row">
+            <label>
+                <input type="checkbox" name="present" value="{{ s.fs_id }}" checked>
+                {{ s.name }} (week {{ s.current_week }}/{{ total_weeks }})
+            </label>
+        </div>
+        {% endfor %}
+        <button type="submit">Save class attendance</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Completed / graduated ({{ completed|length }})</h3>
+    {% for s in completed %}
+    <div class="member-row">
+        <a href="{{ url_for('member_profile', member_id=s.member_id) }}">{{ s.name }}</a>
+        <span>graduated {{ s.graduation_date }} &mdash; taught by {{ s.teacher or 'unknown' }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
