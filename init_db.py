@@ -211,6 +211,16 @@ def migrate_columns(cursor):
     cursor.execute("PRAGMA table_info(members)")
     existing_columns = {row[1] for row in cursor.fetchall()}
 
+    # Defensive: these should always exist from create_tables(), but if an
+    # older or mismatched version of this file ever created the table
+    # without them, add them now rather than crash every page load.
+    if "date_added" not in existing_columns:
+        cursor.execute("ALTER TABLE members ADD COLUMN date_added TEXT")
+    if "last_contacted_date" not in existing_columns:
+        cursor.execute("ALTER TABLE members ADD COLUMN last_contacted_date TEXT")
+    if "first_timer" not in existing_columns:
+        cursor.execute("ALTER TABLE members ADD COLUMN first_timer INTEGER DEFAULT 0")
+
     if "member_category" not in existing_columns:
         # 'first_timer' | 'returning_member' | 'existing_omitted' | NULL (unknown/legacy)
         cursor.execute("ALTER TABLE members ADD COLUMN member_category TEXT")
